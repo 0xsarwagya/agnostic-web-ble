@@ -53,7 +53,11 @@ export default defineConfig({
     {
       name: "chromium-native",
       testMatch: /native\.spec\.ts$/,
-      use: { ...devices["Desktop Chrome"] },
+      // Web Bluetooth is off by default on Linux, which CI runs.
+      use: {
+        ...devices["Desktop Chrome"],
+        launchOptions: { args: ["--enable-blink-features=WebBluetooth"] },
+      },
     },
     {
       name: "firefox-unsupported",
