@@ -51,7 +51,7 @@ Beta. The adapter contract may still change before 1.0.
 
 ## Documentation
 
-https://oss.sarwagya.wtf/agnostic-web-ble/docs
+https://sarwagya.wtf/open-source/agnostic-web-ble/docs
 
 ## License
 
