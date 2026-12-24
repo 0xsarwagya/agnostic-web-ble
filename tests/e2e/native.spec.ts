@@ -43,6 +43,7 @@ test.describe("native adapter via CDP BluetoothEmulation", () => {
           (window as unknown as { __result: { error?: string } }).__result.error,
       );
       expect(connectError, logs.join("\n")).toBeUndefined();
+      expect(central.receivedOperations).toContain("subscribe-to-notifications");
 
       // CDP cannot push a notification, but a read fires the same
       // characteristicvaluechanged event that subscribe() listens to.
@@ -50,9 +51,13 @@ test.describe("native adapter via CDP BluetoothEmulation", () => {
         central.setBatteryLevel(batteryLevel);
         await page.click("#read");
         await page.waitForFunction(
-          (expectedCount) =>
-            (window as unknown as { __notifCount?: number }).__notifCount ===
-            expectedCount,
+          (expectedCount) => {
+            const { __notifCount, __result } = window as unknown as {
+              __notifCount: number;
+              __result: { error?: string };
+            };
+            return __notifCount === expectedCount || __result.error;
+          },
           index + 1,
           { timeout: 5_000 },
         );

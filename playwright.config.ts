@@ -53,11 +53,9 @@ export default defineConfig({
     {
       name: "chromium-native",
       testMatch: /native\.spec\.ts$/,
-      // The default headless shell crashes on the emulated device chooser.
       // Web Bluetooth is off by default on Linux, which CI runs.
       use: {
         ...devices["Desktop Chrome"],
-        channel: "chromium",
         launchOptions: { args: ["--enable-blink-features=WebBluetooth"] },
       },
     },

@@ -29,6 +29,8 @@ const INITIAL_BATTERY_LEVEL_PERCENT = 0x64;
 
 export interface FakeCentral {
   readonly session: CDPSession;
+  /** Characteristic operations Chromium sent to the peripheral, in order. */
+  readonly receivedOperations: readonly string[];
   autoAcceptChooser(): void;
   /** Level returned by later reads. The CDP domain cannot push notifications. */
   setBatteryLevel(percent: number): void;
@@ -84,6 +86,7 @@ export async function installFakeCentral(page: Page): Promise<FakeCentral> {
   )) as { characteristicId: string };
 
   const characteristicId = addChar.characteristicId;
+  const receivedOperations: string[] = [];
   let batteryLevelPercent = INITIAL_BATTERY_LEVEL_PERCENT;
 
   // Without this descriptor Chromium rejects startNotifications().
@@ -99,6 +102,7 @@ export async function installFakeCentral(page: Page): Promise<FakeCentral> {
     "BluetoothEmulation.characteristicOperationReceived" as never,
     (async (evt: { type: string; characteristicId: string }) => {
       if (evt.characteristicId !== characteristicId) return;
+      receivedOperations.push(evt.type);
       if (evt.type === "read") {
         await session.send(
           "BluetoothEmulation.simulateCharacteristicOperationResponse" as never,
@@ -143,6 +147,7 @@ export async function installFakeCentral(page: Page): Promise<FakeCentral> {
 
   return {
     session,
+    receivedOperations,
     autoAcceptChooser() {
       void pageSession.send("DeviceAccess.enable" as never).catch(() => {});
       // The event repeats as the device list changes; answer each prompt once.
