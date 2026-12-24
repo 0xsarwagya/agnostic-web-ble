@@ -38,6 +38,11 @@ test.describe("native adapter via CDP BluetoothEmulation", () => {
         undefined,
         { timeout: 15_000 },
       );
+      const connectError = await page.evaluate(
+        () =>
+          (window as unknown as { __result: { error?: string } }).__result.error,
+      );
+      expect(connectError, logs.join("\n")).toBeUndefined();
 
       // CDP cannot push a notification, but a read fires the same
       // characteristicvaluechanged event that subscribe() listens to.
