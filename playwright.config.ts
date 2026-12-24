@@ -53,7 +53,8 @@ export default defineConfig({
     {
       name: "chromium-native",
       testMatch: /native\.spec\.ts$/,
-      use: { ...devices["Desktop Chrome"] },
+      // The default headless shell crashes on the emulated device chooser.
+      use: { ...devices["Desktop Chrome"], channel: "chromium" },
     },
     {
       name: "firefox-unsupported",

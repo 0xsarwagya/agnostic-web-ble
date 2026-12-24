@@ -6,6 +6,7 @@
   </head>
   <body>
     <button id="connect">Connect</button>
+    <button id="read">Read</button>
     <button id="finish">Finish</button>
     <pre id="log"></pre>
     <script type="module">
@@ -26,6 +27,7 @@
       window.__notifCount = 0;
 
       let device = null;
+      let characteristic = null;
 
       document.getElementById("connect").addEventListener("click", async () => {
         try {
@@ -39,7 +41,7 @@
 
           const connection = await device.connect();
           const service = await connection.getPrimaryService(BATTERY_SERVICE);
-          const characteristic = await service.getCharacteristic(BATTERY_LEVEL);
+          characteristic = await service.getCharacteristic(BATTERY_LEVEL);
 
           const value = await characteristic.readValue();
           result.readValue = value.getUint8(0);
@@ -53,6 +55,14 @@
         } catch (err) {
           result.error = err?.message ?? String(err);
           window.__done = true;
+        }
+      });
+
+      document.getElementById("read").addEventListener("click", async () => {
+        try {
+          await characteristic.readValue();
+        } catch (err) {
+          result.error = err?.message ?? String(err);
         }
       });
 

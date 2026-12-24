@@ -39,14 +39,19 @@ test.describe("native adapter via CDP BluetoothEmulation", () => {
         { timeout: 15_000 },
       );
 
-      await central.pushNotification(new Uint8Array([0x63]));
-      await central.pushNotification(new Uint8Array([0x62]));
-
-      await page.waitForFunction(
-        () => (window as unknown as { __notifCount?: number }).__notifCount === 2,
-        undefined,
-        { timeout: 5_000 },
-      );
+      // CDP cannot push a notification, but a read fires the same
+      // characteristicvaluechanged event that subscribe() listens to.
+      for (const [index, batteryLevel] of [0x63, 0x62].entries()) {
+        central.setBatteryLevel(batteryLevel);
+        await page.click("#read");
+        await page.waitForFunction(
+          (expectedCount) =>
+            (window as unknown as { __notifCount?: number }).__notifCount ===
+            expectedCount,
+          index + 1,
+          { timeout: 5_000 },
+        );
+      }
 
       await page.click("#finish");
       await page.waitForFunction(
